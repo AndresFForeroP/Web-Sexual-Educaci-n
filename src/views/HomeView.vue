@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import ImageCarousel from '../components/ImageCarousel.vue'
 import PlanetNode from '../components/PlanetNode.vue'
 import { introContent, PLANET_STYLES, worlds } from '../data/worlds'
 
@@ -11,27 +12,31 @@ const showVideo = ref(false)
     <section class="glass-card introduccion" aria-labelledby="intro-titulo">
       <h1 id="intro-titulo">{{ introContent.title || 'Introducción' }}</h1>
       <p v-if="introContent.text">{{ introContent.text }}</p>
-      <p v-else class="pendiente">Contenido pendiente</p>
 
-      <div class="video-marco">
-        <template v-if="introContent.videoId">
-          <iframe
-            v-if="showVideo"
-            :src="`https://drive.google.com/file/d/1bSAEr9km1JhNKZTYsCqOo0qknU7x8Yxy/view`"
-            title="Video de introducción"
-            allow="autoplay"
-            allowfullscreen
-          ></iframe>
-          <button
-            v-else
-            type="button"
-            class="video-boton"
-            @click="showVideo = true"
-          >
-            Reproducir video
-          </button>
-        </template>
-        <p v-else class="pendiente video-pendiente">Video de introducción: Contenido pendiente</p>
+      <div v-if="introContent.videoId" class="video-marco">
+        <iframe
+          v-if="showVideo"
+          :src="`https://drive.google.com/file/d/${introContent.videoId}/preview`"
+          title="Video de introducción"
+          allow="autoplay"
+          allowfullscreen
+        ></iframe>
+        <button
+          v-else
+          type="button"
+          class="video-boton"
+          @click="showVideo = true"
+        >
+          Reproducir video
+        </button>
+      </div>
+
+      <div v-for="(videoSrc, index) in introContent.localVideos" :key="index" class="video-marco">
+        <video :src="videoSrc" controls preload="metadata" aria-label="Video de introducción"></video>
+      </div>
+
+      <div v-if="introContent.images.length" class="intro-imagen">
+        <ImageCarousel :images="introContent.images" />
       </div>
     </section>
 
@@ -55,6 +60,11 @@ const showVideo = ref(false)
 </template>
 
 <style scoped>
+.inicio {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
 .introduccion {
   margin-bottom: 2.25rem;
 }
@@ -72,7 +82,8 @@ const showVideo = ref(false)
   place-items: center;
 }
 
-.video-marco iframe {
+.video-marco iframe,
+.video-marco video {
   width: 100%;
   height: 100%;
   border: 0;
@@ -95,10 +106,8 @@ const showVideo = ref(false)
   outline-offset: 4px;
 }
 
-.video-pendiente {
-  margin: 0;
-  padding: 1rem;
-  text-align: center;
+.intro-imagen {
+  margin-top: 1.25rem;
 }
 
 .galaxia-bloque h2 {

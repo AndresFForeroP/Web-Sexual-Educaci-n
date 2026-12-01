@@ -4,6 +4,9 @@ import WorldView from '../views/WorldView.vue'
 
 const router = createRouter({
   history: createWebHashHistory(),
+  scrollBehavior() {
+    return { top: 0 }
+  },
   routes: [
     {
       path: '/',

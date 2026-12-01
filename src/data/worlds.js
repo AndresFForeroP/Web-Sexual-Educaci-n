@@ -56,16 +56,45 @@ export const PLANET_STYLES = {
   },
 }
 
+const mediaImages = import.meta.glob('../../media/**/*.{png,jpg,jpeg,webp}', {
+  eager: true,
+  import: 'default',
+})
+
+const mediaVideos = import.meta.glob('../../media/**/*.mp4', {
+  eager: true,
+  import: 'default',
+})
+
+const mediaMarkdown = import.meta.glob('../../media/**/*.md', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+})
+
+function getMediaEntries(globObj, folderName) {
+  const prefix = `/media/${folderName}/`
+  return Object.entries(globObj)
+    .filter(([path]) => path.includes(prefix))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, value]) => value)
+}
+
 function extractDriveId(text) {
   const match = text.match(/https?:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=)([a-zA-Z0-9_-]+)/i)
   return match ? match[1] : null
 }
 
-function extractYoutubeId(text) {
-  const match = text.match(
-    /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtube-nocookie\.com\/embed\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/i
-  )
-  return match ? match[1] : null
+function extractYoutubeIds(text) {
+  const regex =
+    /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtube-nocookie\.com\/embed\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/gi
+  const ids = []
+  for (const match of text.matchAll(regex)) {
+    if (!ids.includes(match[1])) {
+      ids.push(match[1])
+    }
+  }
+  return ids
 }
 
 function parseIntroSection(raw) {
@@ -73,8 +102,14 @@ function parseIntroSection(raw) {
   const firstWorldIndex = normalized.search(/^MUNDO\s+1\s*$/m)
   const beforeWorlds = (firstWorldIndex !== -1 ? normalized.slice(0, firstWorldIndex) : '').trim()
 
+  const localVideos = getMediaEntries(mediaVideos, 'paginaPrincipal')
+  const images = getMediaEntries(mediaImages, 'paginaPrincipal').map((src, index, list) => ({
+    src,
+    alt: list.length > 1 ? `Bienvenida (${index + 1} de ${list.length})` : 'Bienvenida',
+  }))
+
   if (!beforeWorlds) {
-    return { title: '', text: '', videoId: null }
+    return { title: '', text: '', videoId: null, localVideos, images }
   }
 
   const lines = beforeWorlds
@@ -89,6 +124,8 @@ function parseIntroSection(raw) {
     title: textLines[0] || '',
     text: textLines.slice(1).join(' '),
     videoId,
+    localVideos,
+    images,
   }
 }
 
@@ -102,7 +139,6 @@ function parseWorldBody(id, body) {
   const intro = lines[1]?.startsWith('Explora') ? lines[1] : ''
   const restStart = intro ? 2 : 1
 
-  const youtubeId = extractYoutubeId(body)
   const urlIndex = lines.findIndex(
     (line, i) => i >= restStart && /^https?:\/\//i.test(line) && !/youtu\.?be/i.test(line)
   )
@@ -122,14 +158,31 @@ function parseWorldBody(id, body) {
     text,
   }))
 
+  const folder = `mundo${id}`
+  const name = WORLD_NAMES[id] || subtitle || `Mundo ${id}`
+  const imageAlt = subtitle || name
+  const allImages = getMediaEntries(mediaImages, folder).map((src, index, list) => ({
+    src,
+    alt: list.length > 1 ? `${imageAlt} (${index + 1} de ${list.length})` : imageAlt,
+  }))
+  const images = id === 3 ? allImages.slice(0, 1) : allImages
+  const comics = id === 3 ? allImages.slice(1) : []
+
+  const localVideos = getMediaEntries(mediaVideos, folder)
+  const mdTexts = getMediaEntries(mediaMarkdown, folder).join('\n')
+  const youtubeIds = extractYoutubeIds(`${body}\n${mdTexts}`)
+
   return {
     id,
-    name: WORLD_NAMES[id] || subtitle || `Mundo ${id}`,
+    name,
     subtitle,
     intro,
     gameLines,
     gameUrl,
-    youtubeId,
+    youtubeIds,
+    localVideos,
+    images,
+    comics,
     infoBlocks,
   }
 }
