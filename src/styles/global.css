@@ -1,15 +1,175 @@
-* {
+:root {
+  --bg-noche: #0b0b1e;
+  --bg-indigo: #1a1240;
+  --text-primary: #f4f1ff;
+  --text-secondary: #b8b3d9;
+
+  --mundo-1: #2ec4b6;
+  --mundo-2: #4c6fff;
+  --mundo-3: #e0489b;
+  --mundo-4: #ff7a59;
+  --mundo-5: #f5c542;
+  --mundo-6: linear-gradient(135deg, #ff9aa2, #ffb7b2, #ffdac1, #e2f0cb, #b5ead7, #c7ceea);
+
+  --glass-bg: rgba(26, 18, 64, 0.52);
+  --glass-border: rgba(244, 241, 255, 0.16);
+  --font-title: 'Fredoka', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
 }
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  background: linear-gradient(160deg, var(--bg-noche) 0%, var(--bg-indigo) 65%, #231754 100%);
+  background-attachment: fixed;
+  line-height: 1.65;
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::before {
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(244, 241, 255, 0.85) 50%, transparent 100%),
+    radial-gradient(1px 1px at 28% 42%, rgba(244, 241, 255, 0.65) 50%, transparent 100%),
+    radial-gradient(2px 2px at 46% 14%, rgba(244, 241, 255, 0.8) 50%, transparent 100%),
+    radial-gradient(1px 1px at 67% 33%, rgba(184, 179, 217, 0.7) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 84% 21%, rgba(244, 241, 255, 0.85) 50%, transparent 100%),
+    radial-gradient(1px 1px at 19% 74%, rgba(244, 241, 255, 0.6) 50%, transparent 100%),
+    radial-gradient(2px 2px at 58% 68%, rgba(244, 241, 255, 0.75) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 91% 79%, rgba(184, 179, 217, 0.8) 50%, transparent 100%);
+  background-size: 320px 320px;
+  animation: twinkle-a 6s ease-in-out infinite alternate;
+}
+
+body::after {
+  background-image:
+    radial-gradient(1px 1px at 7% 55%, rgba(244, 241, 255, 0.7) 50%, transparent 100%),
+    radial-gradient(2px 2px at 35% 86%, rgba(244, 241, 255, 0.75) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 52% 49%, rgba(184, 179, 217, 0.65) 50%, transparent 100%),
+    radial-gradient(1px 1px at 74% 11%, rgba(244, 241, 255, 0.8) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 79% 61%, rgba(244, 241, 255, 0.7) 50%, transparent 100%),
+    radial-gradient(1px 1px at 95% 44%, rgba(244, 241, 255, 0.6) 50%, transparent 100%);
+  background-size: 420px 420px;
+  animation: twinkle-b 9s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle-a {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+
+@keyframes twinkle-b {
+  from {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+
+#app {
+  position: relative;
+  z-index: 1;
 }
 
 main {
-  max-width: 800px;
+  width: 100%;
+  max-width: 960px;
   margin: 0 auto;
-  padding: 1.5rem;
+  padding: 1.25rem 1rem 3rem;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-title);
+  color: var(--text-primary);
+  line-height: 1.25;
+  margin-top: 0;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+h2 {
+  font-size: clamp(1.25rem, 2.8vw, 1.6rem);
+}
+
+h3 {
+  font-size: 1.125rem;
+}
+
+p {
+  margin-top: 0;
+}
+
+a {
+  color: var(--text-primary);
+}
+
+.glass-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 1.125rem;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 1.25rem;
+  box-shadow: 0 8px 32px rgba(5, 4, 18, 0.35);
+}
+
+.pendiente {
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+@media (min-width: 768px) {
+  main {
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .glass-card {
+    padding: 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after {
+    animation: none;
+    opacity: 0.65;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
