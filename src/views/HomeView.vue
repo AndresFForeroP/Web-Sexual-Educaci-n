@@ -1,116 +1,170 @@
 <script setup>
-import { worlds } from '../data/worlds'
+import { ref } from 'vue'
+import PlanetNode from '../components/PlanetNode.vue'
+import { introContent, PLANET_STYLES, worlds } from '../data/worlds'
+
+const showVideo = ref(false)
 </script>
 
 <template>
   <section class="inicio">
-    <header class="cabecera">
-      <h1>Educación Sexual</h1>
-    </header>
+    <section class="glass-card introduccion" aria-labelledby="intro-titulo">
+      <h1 id="intro-titulo">{{ introContent.title || 'Introducción' }}</h1>
+      <p v-if="introContent.text">{{ introContent.text }}</p>
+      <p v-else class="pendiente">Contenido pendiente</p>
 
-    <section class="glass-card bloque">
-      <h2>Introducción</h2>
-      <p class="pendiente">Contenido pendiente</p>
+      <div class="video-marco">
+        <template v-if="introContent.videoId">
+          <iframe
+            v-if="showVideo"
+            :src="`https://drive.google.com/file/d/1bSAEr9km1JhNKZTYsCqOo0qknU7x8Yxy/view`"
+            title="Video de introducción"
+            allow="autoplay"
+            allowfullscreen
+          ></iframe>
+          <button
+            v-else
+            type="button"
+            class="video-boton"
+            @click="showVideo = true"
+          >
+            Reproducir video
+          </button>
+        </template>
+        <p v-else class="pendiente video-pendiente">Video de introducción: Contenido pendiente</p>
+      </div>
     </section>
 
-    <section class="bloque">
-      <h2>Mapa galáctico</h2>
-      <ul class="mapa-grid">
-        <li v-for="world in worlds" :key="world.id">
-          <router-link :to="`/mundo/${world.id}`" :class="['glass-card', 'planeta-card', `mundo-${world.id}`]">
-            <span class="planeta-orbe" aria-hidden="true"></span>
-            <span class="planeta-meta">Mundo {{ world.id }}</span>
-            <span class="planeta-nombre">{{ world.name }}</span>
-          </router-link>
-        </li>
-      </ul>
+    <section class="galaxia-bloque" aria-labelledby="mapa-titulo">
+      <h2 id="mapa-titulo">Mapa galáctico</h2>
+      <div class="mapa-galaxia">
+        <div
+          v-for="world in worlds"
+          :key="world.id"
+          :class="['galaxia-nodo', `nodo-${world.id}`]"
+        >
+          <PlanetNode
+            :id="world.id"
+            :name="world.name"
+            v-bind="PLANET_STYLES[world.id]"
+          />
+        </div>
+      </div>
     </section>
   </section>
 </template>
 
 <style scoped>
-.cabecera {
-  margin-bottom: 1.25rem;
+.introduccion {
+  margin-bottom: 2.25rem;
 }
 
-.bloque {
-  margin-top: 1.5rem;
-}
-
-.mapa-grid {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+.video-marco {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-top: 1.25rem;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  background: rgba(11, 11, 30, 0.65);
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
+  place-items: center;
 }
 
-.planeta-card {
+.video-marco iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.video-boton {
+  font-family: var(--font-title);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--bg-noche);
+  background: var(--text-primary);
+  border: 0;
+  border-radius: 999px;
+  padding: 0.75rem 1.5rem;
+  cursor: pointer;
+}
+
+.video-boton:focus-visible {
+  outline: 3px solid var(--mundo-1);
+  outline-offset: 4px;
+}
+
+.video-pendiente {
+  margin: 0;
+  padding: 1rem;
+  text-align: center;
+}
+
+.galaxia-bloque h2 {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.mapa-galaxia {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  text-decoration: none;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  gap: 1.75rem;
+  padding: 0.5rem 0.75rem 2rem;
 }
 
-.planeta-card:hover,
-.planeta-card:focus-visible {
-  transform: translateY(-3px);
-  border-color: rgba(244, 241, 255, 0.38);
-  outline: none;
+.galaxia-nodo:nth-child(odd) {
+  align-self: flex-start;
+  margin-left: 4%;
 }
 
-.planeta-orbe {
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
-  margin-bottom: 0.35rem;
-  box-shadow: inset -6px -6px 12px rgba(11, 11, 30, 0.35);
+.galaxia-nodo:nth-child(even) {
+  align-self: flex-end;
+  margin-right: 4%;
 }
 
-.planeta-meta {
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.planeta-nombre {
-  font-family: var(--font-title);
-  font-size: 1.2rem;
-  color: var(--text-primary);
-}
-
-.mundo-1 .planeta-orbe {
-  background: radial-gradient(circle at 30% 30%, #7ae7dc, var(--mundo-1));
-}
-.mundo-2 .planeta-orbe {
-  background: radial-gradient(circle at 30% 30%, #8ea4ff, var(--mundo-2));
-}
-.mundo-3 .planeta-orbe {
-  background: radial-gradient(circle at 30% 30%, #f48ec5, var(--mundo-3));
-}
-.mundo-4 .planeta-orbe {
-  background: radial-gradient(circle at 30% 30%, #ffad99, var(--mundo-4));
-}
-.mundo-5 .planeta-orbe {
-  background: radial-gradient(circle at 30% 30%, #fbe088, var(--mundo-5));
-}
-.mundo-6 .planeta-orbe {
-  background: var(--mundo-6);
-}
-
-@media (min-width: 600px) {
-  .mapa-grid {
-    grid-template-columns: repeat(2, 1fr);
+@media (min-width: 768px) {
+  .mapa-galaxia {
+    display: block;
+    position: relative;
+    min-height: 540px;
+    padding: 0;
   }
-}
 
-@media (min-width: 900px) {
-  .mapa-grid {
-    grid-template-columns: repeat(3, 1fr);
+  .galaxia-nodo {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    margin: 0;
+  }
+
+  .galaxia-nodo:nth-child(odd),
+  .galaxia-nodo:nth-child(even) {
+    margin: 0;
+  }
+
+  .nodo-1 {
+    left: 18%;
+    top: 22%;
+  }
+  .nodo-2 {
+    left: 52%;
+    top: 16%;
+  }
+  .nodo-3 {
+    left: 83%;
+    top: 28%;
+  }
+  .nodo-4 {
+    left: 25%;
+    top: 68%;
+  }
+  .nodo-5 {
+    left: 56%;
+    top: 76%;
+  }
+  .nodo-6 {
+    left: 82%;
+    top: 66%;
   }
 }
 </style>

@@ -9,6 +9,89 @@ const WORLD_NAMES = {
   6: 'Homosexualidad',
 }
 
+export const PLANET_STYLES = {
+  1: {
+    color: 'var(--mundo-1)',
+    glow: 'rgba(46, 196, 182, 0.45)',
+    size: '96px',
+    texture: 'bands',
+    ring: true,
+    delay: '0s',
+  },
+  2: {
+    color: 'var(--mundo-2)',
+    glow: 'rgba(76, 111, 255, 0.45)',
+    size: '86px',
+    texture: 'crater',
+    moon: true,
+    delay: '-1.2s',
+  },
+  3: {
+    color: 'var(--mundo-3)',
+    glow: 'rgba(224, 72, 155, 0.45)',
+    size: '104px',
+    texture: 'swirl',
+    delay: '-2.4s',
+  },
+  4: {
+    color: 'var(--mundo-4)',
+    glow: 'rgba(255, 122, 89, 0.45)',
+    size: '82px',
+    texture: 'spots',
+    delay: '-0.8s',
+  },
+  5: {
+    color: 'var(--mundo-5)',
+    glow: 'rgba(245, 197, 66, 0.45)',
+    size: '98px',
+    texture: 'waves',
+    delay: '-3.1s',
+  },
+  6: {
+    color: 'var(--mundo-6)',
+    glow: 'rgba(226, 240, 203, 0.45)',
+    size: '94px',
+    texture: 'rainbow',
+    delay: '-1.8s',
+  },
+}
+
+function extractDriveId(text) {
+  const match = text.match(/https?:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=)([a-zA-Z0-9_-]+)/i)
+  return match ? match[1] : null
+}
+
+function extractYoutubeId(text) {
+  const match = text.match(
+    /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtube-nocookie\.com\/embed\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/i
+  )
+  return match ? match[1] : null
+}
+
+function parseIntroSection(raw) {
+  const normalized = raw.replace(/\r\n/g, '\n')
+  const firstWorldIndex = normalized.search(/^MUNDO\s+1\s*$/m)
+  const beforeWorlds = (firstWorldIndex !== -1 ? normalized.slice(0, firstWorldIndex) : '').trim()
+
+  if (!beforeWorlds) {
+    return { title: '', text: '', videoId: null }
+  }
+
+  const lines = beforeWorlds
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line && !/^INTRODUCCI[ÓO]N$/i.test(line))
+
+  const videoId = extractDriveId(beforeWorlds)
+  const textLines = lines.filter((line) => !/drive\.google\.com/i.test(line))
+
+  return {
+    title: textLines[0] || '',
+    text: textLines.slice(1).join(' '),
+    videoId,
+  }
+}
+
 function parseWorldBody(id, body) {
   const lines = body
     .split(/\r?\n/)
@@ -19,7 +102,10 @@ function parseWorldBody(id, body) {
   const intro = lines[1]?.startsWith('Explora') ? lines[1] : ''
   const restStart = intro ? 2 : 1
 
-  const urlIndex = lines.findIndex((line, i) => i >= restStart && /^https?:\/\//i.test(line))
+  const youtubeId = extractYoutubeId(body)
+  const urlIndex = lines.findIndex(
+    (line, i) => i >= restStart && /^https?:\/\//i.test(line) && !/youtu\.?be/i.test(line)
+  )
   const gameUrl = urlIndex !== -1 ? lines[urlIndex] : null
   const gameLines =
     urlIndex !== -1
@@ -29,23 +115,12 @@ function parseWorldBody(id, body) {
   const afterGameStart = urlIndex !== -1 ? urlIndex + 1 : restStart + gameLines.length
   const infoLines = lines
     .slice(afterGameStart)
-    .filter((line) => !/^(?:MAS\s+)?INFORMACION\s+AQUI$/i.test(line))
+    .filter((line) => !/^(?:MAS\s+)?INFORMACION\s+AQUI$/i.test(line) && !/youtu\.?be/i.test(line))
 
   const infoBlocks = infoLines.map((text) => ({
     type: text.startsWith('¿') || /^Sabias que/i.test(text) ? 'heading' : 'paragraph',
     text,
   }))
-
-  const fullText = lines.join(' ')
-  const hasVideoUrl = lines.some((line) => /^https?:\/\/.*(youtube|youtu\.be|vimeo|\.mp4)/i.test(line))
-  const pendingMedia = []
-
-  if (/\bvideo\b/i.test(fullText) && !hasVideoUrl) {
-    pendingMedia.push('Video: Contenido pendiente')
-  }
-  if (/\bhistorietas?\b/i.test(fullText)) {
-    pendingMedia.push('Historietas: Contenido pendiente')
-  }
 
   return {
     id,
@@ -54,8 +129,8 @@ function parseWorldBody(id, body) {
     intro,
     gameLines,
     gameUrl,
+    youtubeId,
     infoBlocks,
-    pendingMedia,
   }
 }
 
@@ -71,6 +146,7 @@ function parseWorlds(raw) {
   })
 }
 
+export const introContent = parseIntroSection(rawContent)
 export const worlds = parseWorlds(rawContent)
 
 export function getWorldById(id) {
