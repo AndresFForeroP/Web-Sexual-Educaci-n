@@ -153,10 +153,15 @@ function parseWorldBody(id, body) {
     .slice(afterGameStart)
     .filter((line) => !/^(?:MAS\s+)?INFORMACION\s+AQUI$/i.test(line) && !/youtu\.?be/i.test(line))
 
-  const infoBlocks = infoLines.map((text) => ({
-    type: text.startsWith('¿') || /^Sabias que/i.test(text) ? 'heading' : 'paragraph',
-    text,
-  }))
+  const infoBlocks = infoLines.map((text) => {
+    if (text.startsWith('- ')) {
+      return { type: 'list-item', text: text.slice(2) }
+    }
+    return {
+      type: text.startsWith('¿') || /^Sabias que/i.test(text) ? 'heading' : 'paragraph',
+      text,
+    }
+  })
 
   const folder = `mundo${id}`
   const name = WORLD_NAMES[id] || subtitle || `Mundo ${id}`

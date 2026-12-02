@@ -73,6 +73,7 @@ watchEffect(() => {
           <p v-if="world.intro" class="intro">{{ world.intro }}</p>
           <template v-for="(block, index) in world.infoBlocks" :key="index">
             <h2 v-if="block.type === 'heading'" class="info-subtitulo">{{ block.text }}</h2>
+            <p v-else-if="block.type === 'list-item'" class="info-item">• {{ block.text }}</p>
             <p v-else>{{ block.text }}</p>
           </template>
         </section>
@@ -325,6 +326,10 @@ watchEffect(() => {
   font-size: 1.2rem;
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
+}
+
+.info-item {
+  padding-left: 0.85rem;
 }
 
 .videos-lista {
