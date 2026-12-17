@@ -44,15 +44,26 @@ defineProps({
     type: Boolean,
     default: true,
   },
+  locked: {
+    type: Boolean,
+    default: false,
+  },
 })
 </script>
 
 <template>
   <component
-    :is="clickable ? 'router-link' : 'div'"
-    :to="clickable ? `/mundo/${id}` : undefined"
-    :class="['planet-link', { 'planet-static': !clickable }]"
-    :aria-label="clickable ? `Explorar Mundo ${id}: ${name}` : undefined"
+    :is="clickable && !locked ? 'router-link' : 'div'"
+    :to="clickable && !locked ? `/mundo/${id}` : undefined"
+    :class="['planet-link', { 'planet-static': !clickable || locked, 'planet-locked': locked }]"
+    :aria-label="
+      clickable
+        ? locked
+          ? `Mundo ${id}: ${name} (Completa el Mundo ${id - 1} para desbloquear)`
+          : `Explorar Mundo ${id}: ${name}`
+        : undefined
+    "
+    :aria-disabled="locked ? 'true' : undefined"
     :style="{
       '--planet-size': size,
       '--planet-color': color,
@@ -69,11 +80,13 @@ defineProps({
       <span v-if="moon" class="planet-moon-orbit" aria-hidden="true">
         <span class="planet-moon"></span>
       </span>
+      <span v-if="locked" class="planet-lock" aria-hidden="true">🔒</span>
     </span>
 
     <span v-if="showLabel" class="planet-label">
       <span class="planet-id">Mundo {{ id }}</span>
       <span class="planet-name">{{ name }}</span>
+      <span v-if="locked" class="planet-lock-text">Completa el Mundo {{ id - 1 }} para desbloquear</span>
     </span>
   </component>
 </template>
@@ -115,6 +128,31 @@ defineProps({
 .planet-static:hover .planet-stage {
   transform: none;
   filter: none;
+}
+
+.planet-locked {
+  cursor: not-allowed;
+  opacity: 0.52;
+}
+
+.planet-locked .planet-sphere {
+  filter: grayscale(0.75);
+}
+
+.planet-lock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  z-index: 3;
+  text-shadow: 0 2px 8px rgba(11, 11, 30, 0.9);
+}
+
+.planet-lock-text {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-top: 0.15rem;
 }
 
 .planet-sphere {

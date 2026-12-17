@@ -198,7 +198,7 @@ Explora este planeta para conocer los mitos sobre homosexualidad  y haz clic en 
 
 Ingresa al siguiente link y diviértete jugando
 
-Lee el enunciado y coloca las fichas correctas en el domino. Mucha suerte! 
+Lee cada afirmación y encierra si es Verdad o No es verdad; cada vez que aciertes, verás la explicación correcta y deberas encerrar todo el mundo para avanzar al siguiente nivel mientras se forma la figura. Mucha suerte!
 
 ¡Ahora que conoces los mitos y realidades sobre la homosexualidad, es momento de jugar!
 
@@ -206,7 +206,7 @@ Pon en práctica lo aprendido, demuestra tus conocimientos y prepárate para sup
 
 ¡Diviértete jugando y demuestra cuánto sabes!
 
-https://view.genially.com/6b087f3654213f3863947d2b 
+https://view.genially.com/6aef91c084f21d44ca65e756
 
 INFORMACION AQUI 
 

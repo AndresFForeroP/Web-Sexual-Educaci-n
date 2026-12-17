@@ -3,7 +3,9 @@ import { computed, reactive, watch, watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
 import ImageCarousel from '../components/ImageCarousel.vue'
 import PlanetNode from '../components/PlanetNode.vue'
+import WorldActivity from '../components/WorldActivity.vue'
 import WorldSidebar from '../components/WorldSidebar.vue'
+import { areAllWorldsCompleted, isWorldCompleted, markWorldCompleted } from '../data/progress'
 import { getWorldById, PLANET_STYLES } from '../data/worlds'
 
 const props = defineProps({
@@ -17,6 +19,7 @@ const router = useRouter()
 const activeYoutube = reactive({})
 const world = computed(() => getWorldById(props.id))
 const nextWorld = computed(() => (world.value && world.value.id < 6 ? getWorldById(world.value.id + 1) : null))
+const isCurrentWorldCompleted = computed(() => Boolean(world.value && isWorldCompleted(world.value.id)))
 const hasMediaColumn = computed(
   () =>
     Boolean(
@@ -147,33 +150,69 @@ watchEffect(() => {
         </p>
       </section>
 
-      <div class="bloque">
-        <router-link
-          v-if="nextWorld"
-          :to="`/mundo/${nextWorld.id}`"
-          class="glass-card btn-siguiente"
-          :aria-label="`Ir al siguiente mundo: ${nextWorld.name}`"
-        >
-          <PlanetNode
-            :id="nextWorld.id"
-            :name="nextWorld.name"
-            v-bind="PLANET_STYLES[nextWorld.id]"
-            size="38px"
-            :clickable="false"
-            :show-label="false"
-            delay="0s"
-          />
-          <span>Siguiente mundo: {{ nextWorld.name }}</span>
-        </router-link>
+      <WorldActivity
+        :world-id="world.id"
+        :completed="isCurrentWorldCompleted"
+        @completed="markWorldCompleted"
+      />
 
-        <router-link
-          v-else
-          to="/"
-          class="glass-card btn-siguiente"
-          aria-label="Volver al mapa galáctico"
-        >
-          <span>Volver al mapa</span>
-        </router-link>
+      <div class="bloque">
+        <template v-if="nextWorld">
+          <router-link
+            v-if="isCurrentWorldCompleted"
+            :to="`/mundo/${nextWorld.id}`"
+            class="glass-card btn-siguiente"
+            :aria-label="`Ir al siguiente mundo: ${nextWorld.name}`"
+          >
+            <PlanetNode
+              :id="nextWorld.id"
+              :name="nextWorld.name"
+              v-bind="PLANET_STYLES[nextWorld.id]"
+              size="38px"
+              :clickable="false"
+              :show-label="false"
+              delay="0s"
+            />
+            <span>Siguiente mundo: {{ nextWorld.name }}</span>
+          </router-link>
+
+          <div v-else class="glass-card btn-siguiente bloqueado" aria-live="polite">
+            <PlanetNode
+              :id="nextWorld.id"
+              :name="nextWorld.name"
+              v-bind="PLANET_STYLES[nextWorld.id]"
+              size="38px"
+              :clickable="false"
+              :show-label="false"
+              delay="0s"
+            />
+            <span>Completa la actividad para desbloquear el Mundo {{ nextWorld.id }}: {{ nextWorld.name }}</span>
+          </div>
+        </template>
+
+        <template v-else>
+          <router-link
+            v-if="areAllWorldsCompleted()"
+            to="/final"
+            class="glass-card btn-siguiente"
+            aria-label="Todos los mundos completados. Ir a la pantalla final"
+          >
+            <span>¡Recorrido completado! Ver pantalla final</span>
+          </router-link>
+
+          <router-link
+            v-else-if="isCurrentWorldCompleted"
+            to="/"
+            class="glass-card btn-siguiente"
+            aria-label="Mundo 6 completado. Volver al mapa galáctico"
+          >
+            <span>Completa los demás mundos para ver la pantalla final</span>
+          </router-link>
+
+          <div v-else class="glass-card btn-siguiente bloqueado" aria-live="polite">
+            <span>Completa la actividad para desbloquear el final</span>
+          </div>
+        </template>
       </div>
     </article>
   </div>
@@ -491,6 +530,18 @@ watchEffect(() => {
   transform: translateY(-2px);
   border-color: rgba(244, 241, 255, 0.45);
   outline: none;
+}
+
+.btn-siguiente.bloqueado {
+  opacity: 0.6;
+  cursor: not-allowed;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.btn-siguiente.bloqueado:hover {
+  transform: none;
+  border-color: var(--glass-border);
 }
 
 @media (min-width: 1100px) {

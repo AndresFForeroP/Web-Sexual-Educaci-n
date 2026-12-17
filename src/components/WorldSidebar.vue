@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import PlanetNode from './PlanetNode.vue'
+import { isWorldUnlocked } from '../data/progress'
 import { PLANET_STYLES, worlds } from '../data/worlds'
 
 const route = useRoute()
@@ -43,6 +44,7 @@ watch(
       <ul class="nav-lista">
         <li v-for="world in worlds" :key="world.id">
           <router-link
+            v-if="isWorldUnlocked(world.id)"
             :to="`/mundo/${world.id}`"
             class="nav-item"
             :aria-label="`Ir a Mundo ${world.id}: ${world.name}`"
@@ -58,6 +60,25 @@ watch(
             />
             <span class="nav-nombre">{{ world.name }}</span>
           </router-link>
+
+          <div
+            v-else
+            class="nav-item nav-bloqueado"
+            aria-disabled="true"
+            :aria-label="`Mundo ${world.id}: ${world.name} (bloqueado)`"
+          >
+            <PlanetNode
+              :id="world.id"
+              :name="world.name"
+              v-bind="PLANET_STYLES[world.id]"
+              size="26px"
+              :clickable="false"
+              :show-label="false"
+              :locked="true"
+              delay="0s"
+            />
+            <span class="nav-nombre">{{ world.name }}</span>
+          </div>
         </li>
       </ul>
     </nav>
@@ -168,6 +189,16 @@ watch(
 
 .nav-nombre {
   line-height: 1.25;
+}
+
+.nav-bloqueado {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.nav-bloqueado:hover {
+  color: var(--text-secondary);
+  background: transparent;
 }
 
 @media (min-width: 1120px) {

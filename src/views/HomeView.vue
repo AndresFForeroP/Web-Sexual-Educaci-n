@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import ImageCarousel from '../components/ImageCarousel.vue'
 import PlanetNode from '../components/PlanetNode.vue'
+import { areAllWorldsCompleted, isWorldUnlocked } from '../data/progress'
 import { introContent, PLANET_STYLES, worlds } from '../data/worlds'
 
 const showVideo = ref(false)
@@ -42,6 +43,11 @@ const showVideo = ref(false)
 
     <section class="galaxia-bloque" aria-labelledby="mapa-titulo">
       <h2 id="mapa-titulo">Mapa galáctico</h2>
+      <p v-if="areAllWorldsCompleted()" class="aviso-final">
+        <router-link to="/final" class="link-final">
+          ¡Completaste todos los mundos! Ver pantalla final
+        </router-link>
+      </p>
       <div class="mapa-galaxia">
         <div
           v-for="world in worlds"
@@ -51,6 +57,7 @@ const showVideo = ref(false)
           <PlanetNode
             :id="world.id"
             :name="world.name"
+            :locked="!isWorldUnlocked(world.id)"
             v-bind="PLANET_STYLES[world.id]"
           />
         </div>
@@ -113,6 +120,27 @@ const showVideo = ref(false)
 .galaxia-bloque h2 {
   text-align: center;
   margin-bottom: 1.5rem;
+}
+
+.aviso-final {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.link-final {
+  display: inline-block;
+  font-family: var(--font-title);
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--bg-noche);
+  background: var(--mundo-5);
+  padding: 0.6rem 1.3rem;
+  border-radius: 999px;
+}
+
+.link-final:focus-visible {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 3px;
 }
 
 .mapa-galaxia {
